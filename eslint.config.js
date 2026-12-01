@@ -48,7 +48,13 @@ const JSON_LAYOUT = {
 };
 
 // Type-aware linting for the TypeScript that tsconfig.json covers.
-const typeChecked = [js.configs.recommended, ...tseslint.configs.recommendedTypeChecked];
+const typeChecked = [
+  js.configs.recommended,
+  ...tseslint.configs.recommendedTypeChecked,
+  // From the strict set, not the recommended one: flags calls to APIs marked
+  // @deprecated, in our code or in React, the DOM and other libraries' types.
+  { rules: { '@typescript-eslint/no-deprecated': 'error' } },
+];
 const projectService = {
   parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
 };

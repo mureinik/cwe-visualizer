@@ -4,6 +4,7 @@
 // fails the build, so a MITRE format change is noticed instead of silently
 // mangled.
 
+import { EntityDecoder } from '@nodable/entities';
 import { XMLParser } from 'fast-xml-parser';
 import type { NuanceBlock, NuanceLine, NuanceRun } from '../src/lib/cwe-data.ts';
 
@@ -21,7 +22,10 @@ const parser = new XMLParser({
   preserveOrder: true,
   trimValues: false,
   parseTagValue: false,
-  htmlEntities: true,
+  // XML's five named entities and numeric character references, which MITRE
+  // writes for non-ASCII text. That is all well-formed XML without a DTD can
+  // hold, so no HTML named entities.
+  entityDecoder: new EntityDecoder(),
 });
 
 function tagOf(node: XmlNode): string {
