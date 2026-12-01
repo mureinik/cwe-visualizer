@@ -203,8 +203,9 @@ Every change starts as a GitHub issue, then a branch and a PR that
 references it (`Closes #N`). `main` is a protected branch with no bypass,
 admins included: changes land only through a PR, the PR must be up to date
 with `main`, and all CI checks must pass: `build` (lint, Markdown and CSS lint, test with coverage, build),
-`lint-workflows` (actionlint and zizmor over `.github/workflows/`, and
-shellcheck over `*.sh` files and Husky hooks),
+`lint-workflows` (actionlint over `.github/workflows/`, zizmor over
+`.github/workflows/` and `.github/dependabot.yml`, failing on any file it
+can't parse, and shellcheck over `*.sh` files and Husky hooks),
 `semgrep` (no new Semgrep SAST finding in the files the PR changes),
 `dependency-review` (no new dependency with a known moderate-or-worse
 vulnerability), `validate-issue-link` (the PR links an open issue), and

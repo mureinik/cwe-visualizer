@@ -60,6 +60,9 @@ jobs:
         with:
           version: 1.30.1
           advanced-security: false
+          # Fail, rather than warn and skip, on a file zizmor can't parse.
+          # actionlint doesn't read dependabot.yml, so this is its only check.
+          strict-collection: true
       # Standalone shell scripts; actionlint above covers workflow run: blocks.
       - name: Install shellcheck
         env:
