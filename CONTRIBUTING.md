@@ -773,7 +773,7 @@ usage limits.
 
 ### Dependabot reviewer
 
-Two workflows look after Dependabot's PRs. `dependabot-rebase.yml` runs on
+Three workflows look after Dependabot's PRs. `dependabot-rebase.yml` runs on
 every push to `main` and comments `@dependabot rebase` on one of them, the
 merge candidate, if it fell behind. Branch protection's strict status
 checks won't let a PR that is behind merge, and Dependabot rebases on its
@@ -819,6 +819,28 @@ change `.github/workflows/` (every GitHub Actions update does), since the
 Claude App won't act on those. For those, a separate job comments on the
 PR once, tagging the owner to review it by hand; it is the only part of
 the reviewer whose job token can write, and only to pull requests.
+
+`dependabot-label.yml` shows in the PR list which PRs you can merge, so you
+don't have to open each one:
+
+- `ready to merge`: up to date with `main`, every required check passed, and
+  Claude approved its current changes.
+- `needs manual review`: the same, except that it changes
+  `.github/workflows/`, so Claude can't review it. Review it, then merge it.
+
+It runs on every push to `main` and whenever CI starts or finishes on a
+Dependabot PR, and works out every label again each time. Merging one PR
+leaves the others behind, so their labels go, and the merge candidate gets
+one once it is rebased and reviewed, some minutes later. If no PR has a label
+well after a merge, open the candidate: its CI failed, Claude didn't approve
+it, or the rebase didn't happen. A required check that isn't part of CI
+(Codecov's) gets 5 minutes to report after CI; if it takes longer, run the
+workflow by hand. To recreate the labels:
+
+```bash
+gh label create 'ready to merge' --color 0E8A16 --description 'Dependabot PR that is up to date, green and approved'
+gh label create 'needs manual review' --color FBCA04 --description "Dependabot PR that is up to date and green, but Claude can't review"
+```
 
 The release notes are third-party text, so the reviewer only ever sees
 `main`'s code, never runs the update, and is limited to reading, opening
