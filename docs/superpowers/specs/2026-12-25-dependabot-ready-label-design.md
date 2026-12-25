@@ -13,7 +13,7 @@ whose checks all passed may still be behind `main`, and then it can't merge.
 ## Goals
 
 - `ready to merge` marks an open Dependabot PR against `main` that:
-  1. is not behind `main`, and has no conflict with it;
+  1. is not behind `main`, which also means it can't conflict with it;
   2. passed every required check on its head commit;
   3. has an approval from Claude for the changes it makes now.
 - `needs manual review` marks one that meets 1 and 2 but changes
@@ -75,13 +75,13 @@ open are dropped, as in `dependabot-rebase.yml`.
   an approval onto a later commit
   ([#133](https://github.com/mureinik/cwe-visualizer/issues/133)).
 - **Codecov** reports on its own, up to 41 seconds after CI finished on the
-  PRs checked. If a PR's CI passed and only checks from other apps are still
-  missing, the run sets the labels it can, then looks again every 15 seconds
+  PRs checked. If all a PR lacks is a required check from an app other than
+  GitHub Actions, and that check hasn't finished, the run sets the labels it can, then looks again every 15 seconds
   for up to 5 minutes. After that the PR stays unlabelled until the next run.
 - **Concurrency:** a newer run replaces one in progress, since it sees
   everything. The group is on the job, not the workflow, so that a run skipped
   for not being Dependabot's doesn't cancel a real one.
-- **Permissions:** `contents: read`, `checks: read`, `actions: read` and
+- **Permissions:** `contents: read`, `checks: read` and
   `pull-requests: write`, on the job alone.
 - **zizmor** flags `workflow_run`, which is suppressed with a comment that
   says why it is safe here (see Constraints).
@@ -94,8 +94,7 @@ commands that create them.
 ## Testing
 
 There is no unit-test harness for workflow shell. The step is run locally
-against a stubbed `gh`, with one case per rule: behind, conflicting, failing,
-pending, missing Codecov, approved, approved before a new version, approved
+against a stubbed `gh`, with one case per rule: behind, failing, pending, missing Codecov, approved, approved before a new version, approved
 before a rebase, a workflow change, and an outdated label. A dry run against
 the real open PRs checks the queries, and `lint-workflows` covers the file.
 The triggers can only be confirmed after the merge, since `workflow_run` uses
