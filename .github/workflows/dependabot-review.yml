@@ -66,6 +66,8 @@ jobs:
           # never a missed one. This covers a re-run at the same SHA too; a
           # review's commit_id alone isn't trusted, since GitHub can move an
           # approval onto a later commit when the PR is force-pushed (#133).
+          # dependabot-label.yml has a copy of this function, to tell whether an
+          # approval still holds; change both together.
           signature() {
             gh api "repos/$GH_REPO/compare/$BASE_REF...$1" \
               --jq '.files[] | (if .patch then .filename + " " + (.patch | split("\n")[] | select(startswith("+") or startswith("-"))) else .filename + " blob " + .sha end), .filename' |
