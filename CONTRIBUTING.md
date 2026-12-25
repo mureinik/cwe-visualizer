@@ -138,7 +138,7 @@ is theoretical when its input can't happen, for one of these reasons:
 3. **Our own code never produces it.** That covers a state `buildGraph`
    never builds, a function or option nothing in `src/` calls, and a
    fallback only the test environment reaches, like jsdom's missing
-   `matchMedia`. Every test of code nothing in `src/` calls is theoretical,
+   `ResizeObserver`. Every test of code nothing in `src/` calls is theoretical,
    and they're all promoted together once something in `src/` calls it.
 
 Every other test is real-world. That includes what the schema allows but
@@ -174,19 +174,15 @@ Mark a theoretical test by tagging it `theoretical`, which `vite.config.ts`
 declares, since Vitest rejects a tag it doesn't know. Group such tests in
 a `describe` block nested inside the block they were in, so they keep its
 hooks and fixtures, and put the tag on that block, with a comment that
-names the reason in the terms above. The `systemTheme` block in
-`test/lib/theme.test.ts` is an example: it sits inside `describe('theme')`,
-whose `beforeEach` still runs for it.
+names the reason in the terms above. The `a value the graph does not have`
+block in `test/components/FilterBar.test.tsx` is an example: it sits inside
+`describe('FilterBar')`, so it keeps that block's hooks and fixtures.
 
 ```ts
-describe('theme', () => {
-  beforeEach(() => {
-    // ...
-  });
-
-  // Nothing in src/ calls systemTheme() (ThemeToggle reads the preference
-  // through useMediaQuery). Promote both tests if something starts to.
-  describe('systemTheme', { tags: ['theoretical'] }, () => {
+describe('FilterBar', () => {
+  // readFilter drops values the graph doesn't have, and the panel offers only
+  // the graph's own, so App never passes one.
+  describe('a value the graph does not have', { tags: ['theoretical'] }, () => {
 ```
 
 A single `it` can carry the tag instead, when moving it would split a

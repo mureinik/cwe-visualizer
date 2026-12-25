@@ -11,9 +11,6 @@ export const NARROW_QUERY = '(max-width: 900px)';
 export function useMediaQuery(query: string): boolean {
   const subscribe = useCallback(
     (onStoreChange: () => void) => {
-      if (typeof matchMedia !== 'function') {
-        return () => {};
-      }
       const list = matchMedia(query);
       list.addEventListener('change', onStoreChange);
       return () => list.removeEventListener('change', onStoreChange);
@@ -22,7 +19,7 @@ export function useMediaQuery(query: string): boolean {
   );
 
   const getSnapshot = useCallback(
-    () => (typeof matchMedia === 'function' ? matchMedia(query).matches : false),
+    () => matchMedia(query).matches,
     [query],
   );
 
