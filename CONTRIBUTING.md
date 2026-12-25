@@ -13,6 +13,13 @@ scripts detect that they are the entry point with `import.meta.main`.
 Dependabot ignores it, so the types never offer an API the oldest supported
 Node lacks. Raise both together when the minimum Node version changes.
 
+The minimum browser versions are `build.target` in `vite.config.ts`, and
+[`README.md`](README.md#supported-browsers) lists them with their release
+dates. Change both together. Raising them is a decision of its own, not a
+side effect of upgrading Vite, whose default target moves in major releases.
+Vite converts only syntax, so check that every browser on the list has any
+web API or CSS feature you start using.
+
 ```bash
 npm install
 npm run dev
@@ -138,7 +145,7 @@ is theoretical when its input can't happen, for one of these reasons:
 3. **Our own code never produces it.** That covers a state `buildGraph`
    never builds, a function or option nothing in `src/` calls, and a
    fallback only the test environment reaches, like jsdom's missing
-   `matchMedia`. Every test of code nothing in `src/` calls is theoretical,
+   `ResizeObserver`. Every test of code nothing in `src/` calls is theoretical,
    and they're all promoted together once something in `src/` calls it.
 
 Every other test is real-world. That includes what the schema allows but
@@ -174,19 +181,15 @@ Mark a theoretical test by tagging it `theoretical`, which `vite.config.ts`
 declares, since Vitest rejects a tag it doesn't know. Group such tests in
 a `describe` block nested inside the block they were in, so they keep its
 hooks and fixtures, and put the tag on that block, with a comment that
-names the reason in the terms above. The `systemTheme` block in
-`test/lib/theme.test.ts` is an example: it sits inside `describe('theme')`,
-whose `beforeEach` still runs for it.
+names the reason in the terms above. The `a value the graph does not have`
+block in `test/components/FilterBar.test.tsx` is an example: it sits inside
+`describe('FilterBar')`.
 
 ```ts
-describe('theme', () => {
-  beforeEach(() => {
-    // ...
-  });
-
-  // Nothing in src/ calls systemTheme() (ThemeToggle reads the preference
-  // through useMediaQuery). Promote both tests if something starts to.
-  describe('systemTheme', { tags: ['theoretical'] }, () => {
+describe('FilterBar', () => {
+  // readFilter drops values the graph doesn't have, and the panel offers only
+  // the graph's own, so App never passes one.
+  describe('a value the graph does not have', { tags: ['theoretical'] }, () => {
 ```
 
 A single `it` can carry the tag instead, when moving it would split a

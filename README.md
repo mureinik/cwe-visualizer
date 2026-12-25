@@ -27,6 +27,20 @@ not affiliated with, sponsored by, or endorsed by MITRE, and
 The visualizer's own source is Copyright © 2026 Allon Mureinik under the MIT
 License; see [`LICENSE.md`](LICENSE.md).
 
+## Supported browsers
+
+| Browser | Minimum version | Released |
+| --- | --- | --- |
+| Chrome (desktop and Android) | 111 | 2023-03-07 |
+| Edge | 111 | 2023-03-13 |
+| Firefox (desktop and Android) | 114 | 2023-06-06 |
+| Safari (macOS) | 16.4 | 2023-03-27 |
+| Safari (iOS and iPadOS) | 16.4 | 2023-03-27 |
+
+These are the versions our Vite build targets (`build.target` in
+[`vite.config.ts`](vite.config.ts)). Older versions and other browsers might
+also work, but we make no claim that they do.
+
 ## Releases
 
 The site at `/` opens [`/latest/`](https://cwe-visualizer.vercel.app/latest/),

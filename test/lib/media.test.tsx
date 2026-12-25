@@ -3,16 +3,8 @@ import { act, renderHook } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { useMediaQuery, NARROW_QUERY } from '../../src/lib/media';
 
-function stubMatchMedia(matches: boolean) {
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn(() => ({
-      matches,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  );
-}
+// jsdom's viewport is always 1024px wide, so this matches and NARROW_QUERY doesn't.
+const MATCHING_QUERY = '(min-width: 901px)';
 
 /** A matchMedia whose result can be flipped, notifying its listeners like a real one. */
 function stubChangingMatchMedia(initial: boolean) {
@@ -39,12 +31,10 @@ function stubChangingMatchMedia(initial: boolean) {
 
 describe('useMediaQuery', () => {
   it('reports a match', () => {
-    stubMatchMedia(true);
-    expect(renderHook(() => useMediaQuery(NARROW_QUERY)).result.current).toBe(true);
+    expect(renderHook(() => useMediaQuery(MATCHING_QUERY)).result.current).toBe(true);
   });
 
   it('reports no match', () => {
-    stubMatchMedia(false);
     expect(renderHook(() => useMediaQuery(NARROW_QUERY)).result.current).toBe(false);
   });
 
@@ -65,21 +55,13 @@ describe('useMediaQuery', () => {
     expect(media.listeners.size).toBe(0);
   });
 
-  // Every supported browser has matchMedia (only jsdom lacks it), and the app
-  // only renders in the browser. The guard stays: most component tests run
-  // without a matchMedia stub and rely on it.
+  // The app only renders in the browser, never on a server.
   describe('outside a browser', { tags: ['theoretical'] }, () => {
-    it('returns false rather than throwing where matchMedia is unavailable', () => {
-      vi.stubGlobal('matchMedia', undefined);
-      expect(renderHook(() => useMediaQuery(NARROW_QUERY)).result.current).toBe(false);
-    });
-
-    it('assumes the wide layout when rendered on the server', () => {
-      stubMatchMedia(true);
+    it('reports no match when rendered on the server, even for a query that matches', () => {
       function Probe() {
-        return useMediaQuery(NARROW_QUERY) ? 'narrow' : 'wide';
+        return useMediaQuery(MATCHING_QUERY) ? 'match' : 'no match';
       }
-      expect(renderToString(<Probe />)).toBe('wide');
+      expect(renderToString(<Probe />)).toBe('no match');
     });
   });
 });

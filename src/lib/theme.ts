@@ -31,10 +31,3 @@ export function storeTheme(theme: Theme): void {
 export function applyTheme(theme: Theme): void {
   document.documentElement.setAttribute('data-theme', theme);
 }
-
-export function systemTheme(): Theme {
-  if (typeof matchMedia !== 'function') {
-    return 'light';
-  }
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}

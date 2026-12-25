@@ -48,7 +48,8 @@ interface GraphStageProps {
 /**
  * Tracks the stage's own box so the layout can always fit it — which is why
  * the graph needs no pan or zoom. Falls back to a fixed size where
- * ResizeObserver is unavailable (jsdom, and very old browsers).
+ * ResizeObserver is unavailable, which is only in jsdom: every supported
+ * browser has it.
  */
 function useStageSize(ref: React.RefObject<HTMLDivElement | null>): StageSize {
   const [size, setSize] = useState<StageSize>(DEFAULT_STAGE);
