@@ -50,7 +50,8 @@ the design:
   default.
 - Detecting old browsers at runtime, or showing them a message.
 - Testing in real browsers in CI.
-- Rewriting the `matchMedia` test stubs (see [Test stubs](#test-stubs)).
+- Replacing the `matchMedia` stubs that jsdom can't stand in for (see
+  [Test stubs](#test-stubs)).
 
 ## Approaches
 
@@ -156,8 +157,15 @@ doesn't affect its media queries, and `resizeTo()` isn't implemented, so
 | `stubChangingMatchMedia` in `test/lib/media.test.tsx` | A result that changes while mounted, and unsubscribing | Not for a width query. A `prefers-color-scheme` query does change when a `<meta name="color-scheme">` is added, but that relies on a side effect, and the unsubscribe test would still need a spy |
 | `stubMatchMedia` in `test/lib/media.test.tsx` | A fixed result for the hook | Yes: a query that is true at 1024px, such as `(min-width: 901px)`, and one that is false |
 
-This design keeps all of them. Replacing `stubMatchMedia` is possible, but
-it changes real-world tests, so it is the maintainer's choice.
+The first two stay. `stubMatchMedia` goes, as the maintainer decided, since
+it ignores the query it's given and real queries test more with less code.
+Its three tests change like this, and keep their tags or lack of them:
+
+- **"reports a match"** uses `(min-width: 901px)`, which is true at 1024px.
+- **"reports no match"** uses `NARROW_QUERY`, with no stub.
+- **The server-rendering test** renders `(min-width: 901px)` on the server
+  and expects no match, although the same query matches in the browser. Its
+  name changes to say so, since "wide layout" no longer fits the query.
 
 ## Release branches
 
