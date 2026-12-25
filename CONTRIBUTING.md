@@ -183,7 +183,7 @@ a `describe` block nested inside the block they were in, so they keep its
 hooks and fixtures, and put the tag on that block, with a comment that
 names the reason in the terms above. The `a value the graph does not have`
 block in `test/components/FilterBar.test.tsx` is an example: it sits inside
-`describe('FilterBar')`, so it keeps that block's hooks and fixtures.
+`describe('FilterBar')`.
 
 ```ts
 describe('FilterBar', () => {
