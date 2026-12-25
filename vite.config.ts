@@ -41,8 +41,14 @@ function coverageThresholds() {
   };
 }
 
+// The oldest browsers the site supports. README.md publishes this list with
+// release dates, so change both together. It is explicit because Vite's
+// default moves in major releases.
+const BROWSER_TARGET = ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'];
+
 export default defineConfig({
   plugins: [react()],
+  build: { target: BROWSER_TARGET },
   test: {
     environment: 'jsdom',
     setupFiles: ['./test/setup.ts'],

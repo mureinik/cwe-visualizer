@@ -13,6 +13,13 @@ scripts detect that they are the entry point with `import.meta.main`.
 Dependabot ignores it, so the types never offer an API the oldest supported
 Node lacks. Raise both together when the minimum Node version changes.
 
+The minimum browser versions are `build.target` in `vite.config.ts`, and
+[`README.md`](README.md#supported-browsers) lists them with their release
+dates. Change both together. Raising them is a decision of its own, not a
+side effect of upgrading Vite, whose default target moves in major releases.
+Vite converts only syntax, so check that every browser on the list has any
+web API or CSS feature you start using.
+
 ```bash
 npm install
 npm run dev
