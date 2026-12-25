@@ -95,9 +95,9 @@ Add a section before "Releases":
 > | Safari (macOS) | 16.4 | 2023-03-27 |
 > | Safari (iOS and iPadOS) | 16.4 | 2023-03-27 |
 >
-> This list matches the browsers our Vite build targets (`build.target` in
+> These are the versions our Vite build targets (`build.target` in
 > [`vite.config.ts`](../../../vite.config.ts)). Older versions and other
-> browsers may work, but are not tested.
+> browsers might also work, but we make no claim that they do.
 
 In `README.md` itself the link is `vite.config.ts`. The dates are from
 [MDN's browser data][bcd-browsers].
@@ -145,11 +145,19 @@ renders in the browser.
 ## Test stubs
 
 The issue also asks whether jsdom's own `matchMedia` can replace our
-hand-written stubs. This design keeps them. The tests need a narrow
-viewport and a query that changes while mounted. In 31.3.0, a top-level
-window's list registers for change notifications only when its query uses
-`prefers-color-scheme`, so our width query would never report one. The
-stubs also set the result directly, whatever the query is.
+hand-written stubs. For most of them it can't, because jsdom 31.3.0
+hardcodes a top-level window's viewport at 1024×768. Setting `innerWidth`
+doesn't affect its media queries, and `resizeTo()` isn't implemented, so
+`(max-width: 900px)` never matches and never changes.
+
+| Stub | Used for | Can jsdom replace it? |
+| --- | --- | --- |
+| `test/App.test.tsx` (two tests), `test/components/Attribution.test.tsx` | Rendering the narrow layout | No: the viewport can't be narrow |
+| `stubChangingMatchMedia` in `test/lib/media.test.tsx` | A result that changes while mounted, and unsubscribing | Not for a width query. A `prefers-color-scheme` query does change when a `<meta name="color-scheme">` is added, but that relies on a side effect, and the unsubscribe test would still need a spy |
+| `stubMatchMedia` in `test/lib/media.test.tsx` | A fixed result for the hook | Yes: a query that is true at 1024px, such as `(min-width: 901px)`, and one that is false |
+
+This design keeps all of them. Replacing `stubMatchMedia` is possible, but
+it changes real-world tests, so it is the maintainer's choice.
 
 ## Release branches
 
