@@ -25,6 +25,13 @@ jobs:
     outputs:
       manual: ${{ steps.gate.outputs.manual }}
     steps:
+      # The base commit, not the PR head: Claude reads how main uses each
+      # dependency, and nothing from the update itself ever runs here. First,
+      # since the gate uses a script from it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
       - name: Skip PRs that are behind main, change workflows, or were already reviewed
         id: gate
         env:
@@ -58,37 +65,20 @@ jobs:
           approved=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/reviews" \
             --jq '.[] | select(.user.login == "claude[bot]" and .user.type == "Bot" and .state == "APPROVED") | .commit_id' |
             sort -u)
-          # Each rebase gives the PR a new head SHA without changing the
-          # update, so compare what it changes instead: each file's name and
-          # its added and removed lines, without the hunk headers and context
-          # a rebase can shift. A file GitHub sends no patch for (too large)
-          # counts by its blob SHA, so it can only cause an extra review,
-          # never a missed one. This covers a re-run at the same SHA too; a
-          # review's commit_id alone isn't trusted, since GitHub can move an
-          # approval onto a later commit when the PR is force-pushed (#133).
-          # dependabot-label.yml has a copy of this function, to tell whether an
-          # approval still holds; change both together.
-          signature() {
-            gh api "repos/$GH_REPO/compare/$BASE_REF...$1" \
-              --jq '.files[] | (if .patch then .filename + " " + (.patch | split("\n")[] | select(startswith("+") or startswith("-"))) else .filename + " blob " + .sha end), .filename' |
-              sort | sha256sum
-          }
-          head_signature=$(signature "$HEAD_SHA")
+          # Compare what the commits change, not their SHAs: a rebase changes
+          # the SHA but not the update. This covers a re-run at the same SHA
+          # too; a review's commit_id alone isn't trusted, since GitHub can
+          # move an approval onto a later commit when the PR is force-pushed
+          # (#133).
+          head_signature=$(.github/scripts/change-signature.sh "$BASE_REF" "$HEAD_SHA")
           for sha in $approved; do
             # An approved commit we can no longer compare just doesn't match.
-            old_signature=$(signature "$sha") || continue
+            old_signature=$(.github/scripts/change-signature.sh "$BASE_REF" "$sha") || continue
             if [ "$old_signature" = "$head_signature" ]; then
               skip "#$PR already reviewed an identical change at $sha."
             fi
           done
           echo "review=true" >> "$GITHUB_OUTPUT"
-      # The base commit, not the PR head: Claude reads how main uses each
-      # dependency, and nothing from the update itself ever runs here.
-      - if: steps.gate.outputs.review == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          persist-credentials: false
       # CLAUDE_CODE_SUBPROCESS_ENV_SCRUB below needs bubblewrap, which the
       # action installs only for allowed_non_write_users. Same steps as its
       # own isolation setup, but failing the job instead of running unscrubbed.

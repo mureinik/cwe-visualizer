@@ -8,8 +8,9 @@ on:
   push:
     branches: [main]
   # Runs from main with a token that can write to PRs, whoever opened the PR.
-  # That is safe because the job only calls GitHub's API: it never checks out,
-  # downloads or runs anything from a PR. Keep it that way.
+  # That is safe because the job only runs main's own code and calls GitHub's
+  # API: it never checks out, downloads or runs anything from a PR. Keep it
+  # that way.
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [CI]
     types: [requested, completed]
@@ -33,10 +34,15 @@ jobs:
       group: ${{ github.workflow }}
       cancel-in-progress: true
     permissions:
-      contents: read # branch and compare lookups
+      contents: read # checkout, branch and compare lookups
       checks: read # check results
       pull-requests: write # list PRs and reviews, set labels
     steps:
+      # main, not a PR: for workflow_run, the default ref is the default branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
       - name: Label the Dependabot PRs that can be merged
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,25 +61,17 @@ jobs:
             exit 1
           fi
 
-          # What a commit changes, whatever it is based on. The same function is
-          # in dependabot-review.yml, which explains it; change both together.
-          signature() {
-            gh api "repos/$GH_REPO/compare/main...$1" \
-              --jq '.files[] | (if .patch then .filename + " " + (.patch | split("\n")[] | select(startswith("+") or startswith("-"))) else .filename + " blob " + .sha end), .filename' |
-              sort | sha256sum
-          }
-
           # Whether Claude approved what PR $1 changes at its head, $2.
           approved() {
             local commits head sha old
             commits=$(gh api --paginate "repos/$GH_REPO/pulls/$1/reviews" \
               --jq '.[] | select(.user.login == "claude[bot]" and .user.type == "Bot" and .state == "APPROVED") | .commit_id' |
               sort -u)
-            head=$(signature "$2")
+            head=$(.github/scripts/change-signature.sh main "$2")
             approval=false
             for sha in $commits; do
               # An approved commit we can no longer compare just doesn't match.
-              old=$(signature "$sha") || continue
+              old=$(.github/scripts/change-signature.sh main "$sha") || continue
               if [ "$old" = "$head" ]; then
                 approval=true
                 return

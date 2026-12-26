@@ -32,8 +32,9 @@ whose checks all passed may still be behind `main`, and then it can't merge.
 
 ## Constraints
 
-- The workflow only calls GitHub's API. It never checks out or runs anything
-  from a PR, since it runs with a token that can write to PRs.
+- The workflow only runs `main`'s own code and calls GitHub's API. It never
+  checks out or runs anything from a PR, since it runs with a token that can
+  write to PRs.
 - No new secret: the job's own token sets the labels.
 - No label on missing data: a failed lookup fails the run and never adds one.
 
@@ -69,10 +70,10 @@ open are dropped, as in `dependabot-rebase.yml`.
   that hasn't reported counts as not passed.
 - **The approval** counts if the commit it is on changes the same lines as the
   PR's head does. The reviewer compares the same way before it skips a second
-  review, so an approval survives a rebase but not a new version. The few
-  lines that do this are repeated from `dependabot-review.yml`, with a comment
-  in each naming the other. They share a known limit: GitHub sometimes moves
-  an approval onto a later commit
+  review, so an approval survives a rebase but not a new version. Both use
+  `.github/scripts/change-signature.sh`, which this workflow checks out from
+  `main`. They share a known limit: GitHub sometimes moves an approval onto a
+  later commit
   ([#133](https://github.com/mureinik/cwe-visualizer/issues/133)).
 - **Codecov** reports on its own, up to 41 seconds after CI finished on the
   PRs checked. If all a PR lacks is a required check from an app other than
