@@ -68,12 +68,14 @@ open are dropped, as in `dependabot-rebase.yml`.
 - **Required checks** come from the branch's `protection` summary, names and
   app IDs, so a change to branch protection needs no change here. A check
   that hasn't reported counts as not passed.
-- **The approval** counts if the commit it is on changes the same lines as the
+- **The approval** counts if the commit it is on makes the same changes as the
   PR's head does. The reviewer compares the same way before it skips a second
   review, so an approval survives a rebase but not a new version. Both use
-  `.github/scripts/change-signature.sh`, which this workflow checks out from
-  `main`. They share a known limit: GitHub sometimes moves an approval onto a
-  later commit
+  `.github/scripts/claude-approval.sh`, which this workflow checks out from
+  `main`. `package-lock.json` is compared by the updates Dependabot declares,
+  so newer transitive dependencies don't need a new approval
+  ([#459](https://github.com/mureinik/cwe-visualizer/issues/459)). They share
+  a known limit: GitHub sometimes moves an approval onto a later commit
   ([#133](https://github.com/mureinik/cwe-visualizer/issues/133)).
 - **Codecov** reports on its own, up to 41 seconds after CI finished on the
   PRs checked. If all a PR lacks is a required check from an app other than

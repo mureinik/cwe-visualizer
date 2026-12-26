@@ -61,29 +61,11 @@ jobs:
             exit 1
           fi
 
-          # Whether Claude approved what PR $1 changes at its head, $2.
-          approved() {
-            local commits head sha old
-            commits=$(gh api --paginate "repos/$GH_REPO/pulls/$1/reviews" \
-              --jq '.[] | select(.user.login == "claude[bot]" and .user.type == "Bot" and .state == "APPROVED") | .commit_id' |
-              sort -u)
-            head=$(.github/scripts/change-signature.sh main "$2")
-            approval=false
-            for sha in $commits; do
-              # An approved commit we can no longer compare just doesn't match.
-              old=$(.github/scripts/change-signature.sh main "$sha") || continue
-              if [ "$old" = "$head" ]; then
-                approval=true
-                return
-              fi
-            done
-          }
-
           # Sets label (may be empty), waiting and reason for PR $1 at head $2.
           # Call it plainly, not in a condition, or a failed lookup won't stop
           # the run.
           decide() {
-            local behind runs state workflows
+            local approved behind runs state workflows
             label='' waiting=false
             # A PR that isn't behind main can't conflict with it either.
             behind=$(gh api "repos/$GH_REPO/compare/main...$2" --jq .behind_by)
@@ -114,8 +96,8 @@ jobs:
             workflows=$(gh api "repos/$GH_REPO/compare/main...$2" \
               --jq '[.files[].filename | select(startswith(".github/workflows/"))] | length')
             if [ "$workflows" -eq 0 ]; then
-              approved "$1" "$2"
-              if [ "$approval" = false ]; then
+              approved=$(.github/scripts/claude-approval.sh "$1" main "$2")
+              if [ -z "$approved" ]; then
                 reason="Claude hasn't approved its current changes"
                 return
               fi

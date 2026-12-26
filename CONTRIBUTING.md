@@ -814,7 +814,10 @@ and each deprecation that affects our code, and approves the PR, tagging
 the repo owner. It never merges; the owner still does.
 
 A rebase alone doesn't trigger a second review: the reviewer skips a PR
-whose changed lines match ones it already approved. It also skips PRs that
+whose changes match ones it already approved. For `package-lock.json`, that
+means the updates Dependabot declares in its commit message, not the lines,
+since a rebase can also pick up newer transitive dependencies, which the
+reviewer doesn't look at. CI still runs on them. It also skips PRs that
 change `.github/workflows/` (every GitHub Actions update does), since the
 Claude App won't act on those. For those, a separate job comments on the
 PR once, tagging the owner to review it by hand; it is the only part of
