@@ -62,22 +62,10 @@ jobs:
             echo "manual=true" >> "$GITHUB_OUTPUT"
             skip "#$PR changes workflow files; claude-code-action can't review those, so the owner reviews it by hand."
           fi
-          approved=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/reviews" \
-            --jq '.[] | select(.user.login == "claude[bot]" and .user.type == "Bot" and .state == "APPROVED") | .commit_id' |
-            sort -u)
-          # Compare what the commits change, not their SHAs: a rebase changes
-          # the SHA but not the update. This covers a re-run at the same SHA
-          # too; a review's commit_id alone isn't trusted, since GitHub can
-          # move an approval onto a later commit when the PR is force-pushed
-          # (#133).
-          head_signature=$(.github/scripts/change-signature.sh "$BASE_REF" "$HEAD_SHA")
-          for sha in $approved; do
-            # An approved commit we can no longer compare just doesn't match.
-            old_signature=$(.github/scripts/change-signature.sh "$BASE_REF" "$sha") || continue
-            if [ "$old_signature" = "$head_signature" ]; then
-              skip "#$PR already reviewed an identical change at $sha."
-            fi
-          done
+          approved=$(.github/scripts/claude-approval.sh "$PR" "$BASE_REF" "$HEAD_SHA")
+          if [ -n "$approved" ]; then
+            skip "#$PR already reviewed the same update at $approved."
+          fi
           echo "review=true" >> "$GITHUB_OUTPUT"
       # CLAUDE_CODE_SUBPROCESS_ENV_SCRUB below needs bubblewrap, which the
       # action installs only for allowed_non_write_users. Same steps as its
