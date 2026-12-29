@@ -54,6 +54,13 @@ const typeChecked = [
   // From the strict set, not the recommended one: flags calls to APIs marked
   // @deprecated, in our code or in React, the DOM and other libraries' types.
   { rules: { '@typescript-eslint/no-deprecated': 'error' } },
+  // Also strict: flags members of an inline object type, such as a component's
+  // props, that the destructuring beside it never uses. It doesn't look inside
+  // named types.
+  { rules: { '@typescript-eslint/no-unused-destructure-type-properties': 'error' } },
+  // In neither set: flags `any` operands of arithmetic, bitwise and relational
+  // operators, but not of + or ===.
+  { rules: { '@typescript-eslint/no-unsafe-operand': 'error' } },
 ];
 const projectService = {
   parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
