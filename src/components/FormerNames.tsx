@@ -1,4 +1,5 @@
 import type { CwePreviousName } from '../lib/cwe-data';
+import { withKeys } from '../lib/keys';
 
 // Newest first. MITRE lists oldest first, so reversing before a stable sort
 // puts the later-listed name first on a tie.
@@ -12,8 +13,8 @@ export function FormerNames({ names }: { names: CwePreviousName[] }) {
     <details className="former-names">
       <summary className="former-names__summary">Former names ({names.length})</summary>
       <ul className="former-names__list">
-        {newestFirst(names).map((entry, i) => (
-          <li key={i}>
+        {withKeys(newestFirst(names)).map(({ key, item: entry }) => (
+          <li key={key}>
             <span className="former-names__name">{entry.name}</span>{' '}
             <span className="former-names__until">until {entry.date}</span>
           </li>

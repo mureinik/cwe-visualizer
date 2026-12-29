@@ -1,4 +1,5 @@
 import type { CweAlternateTerm } from '../lib/cwe-data';
+import { withKeys } from '../lib/keys';
 import { NuanceBlocks } from './TechnicalNuance';
 
 /** MITRE's Alternate_Terms for a weakness, behind a disclosure that starts closed. */
@@ -7,9 +8,8 @@ export function AlternateTerms({ terms }: { terms: CweAlternateTerm[] }) {
     <details className="alternate-terms">
       <summary className="alternate-terms__summary">Alternate terms ({terms.length})</summary>
       <dl className="alternate-terms__list">
-        {terms.map((entry, i) => (
-          // MITRE can list a term twice, and the content is static per CWE.
-          <div key={i}>
+        {withKeys(terms).map(({ key, item: entry }) => (
+          <div key={key}>
             <dt>{entry.term}</dt>
             {entry.description && (
               <dd>

@@ -47,7 +47,7 @@ export function App() {
   // the detail card.
   const flashCount = useRef(0);
   const narrow = useMediaQuery(NARROW_QUERY);
-  const [filter, setFilterState] = useState<Filter>(DEFAULT_FILTER);
+  const [filter, setFilter] = useState<Filter>(DEFAULT_FILTER);
   // What the address asked for that this release lacks. Kept until the
   // filter next changes, so a stale link doesn't fail silently.
   const [dropped, setDropped] = useState<string[]>([]);
@@ -70,7 +70,7 @@ export function App() {
           // values out of it.
           const read = readFilter(window.location.search, graph);
           writeFilterToUrl(read.filter);
-          setFilterState(read.filter);
+          setFilter(read.filter);
           setDropped(read.dropped);
           setState({ status: 'ready', graph });
         }
@@ -94,8 +94,8 @@ export function App() {
     window.history.replaceState(null, '', `?${params.toString()}`);
   }, []);
 
-  const setFilter = useCallback((next: Filter) => {
-    setFilterState(next);
+  const changeFilter = useCallback((next: Filter) => {
+    setFilter(next);
     setDropped([]);
     writeFilterToUrl(next);
   }, []);
@@ -122,7 +122,7 @@ export function App() {
         filter={filter}
         matches={matches}
         dropped={dropped}
-        onFilterChange={setFilter}
+        onFilterChange={changeFilter}
         narrow={narrow}
       />
       <main className="app-stage">
@@ -131,7 +131,7 @@ export function App() {
             graph={state.graph}
             onSelect={selectNode}
             matches={matches}
-            onClearFilter={() => setFilter(DEFAULT_FILTER)}
+            onClearFilter={() => changeFilter(DEFAULT_FILTER)}
             onOpenTree={() => {
               setRevealId(null);
               setDrawerOpen(true);
