@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import reactX from 'eslint-plugin-react-x';
 import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import nodePlugin from 'eslint-plugin-n';
 import stylistic from '@stylistic/eslint-plugin';
@@ -62,6 +63,16 @@ const typeChecked = [
   // operators, but not of + or ===.
   { rules: { '@typescript-eslint/no-unsafe-operand': 'error' } },
 ];
+
+// react-x reimplements some of react-hooks' rules. Keep React's own versions
+// and turn off the copies, so a violation is reported once.
+const REACT_HOOKS_COPIES = Object.fromEntries(
+  Object.keys(reactHooks.configs.recommended.rules)
+    .map((name) => name.replace('react-hooks/', 'react-x/'))
+    .filter((name) => name in reactX.configs['recommended-type-checked'].rules)
+    .map((name) => [name, 'off']),
+);
+
 const projectService = {
   parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
 };
@@ -72,7 +83,7 @@ export default tseslint.config(
   { ignores: ['dist', 'public/data', 'coverage', '.*/', '!.github/'] },
   {
     files: ['src/**/*.{ts,tsx}'],
-    extends: [...typeChecked, jsxA11y.configs.recommended],
+    extends: [...typeChecked, jsxA11y.configs.recommended, reactX.configs['recommended-type-checked']],
     languageOptions: {
       ...projectService,
       ecmaVersion: 2025,
@@ -84,6 +95,11 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      ...REACT_HOOKS_COPIES,
+      // In no recommended preset. no-unused-props also looks inside named
+      // types, which no-unused-destructure-type-properties doesn't.
+      'react-x/no-unused-props': 'error',
+      'react-x/no-unused-state': 'error',
       'react-refresh/only-export-components': ['error', { allowConstantExport: true }],
       'no-restricted-syntax': [
         'error',
