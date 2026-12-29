@@ -15,13 +15,13 @@ interface TreeProps {
 }
 
 export function Tree({ graph, selectedId, onSelect, revealId = null, matches = null }: TreeProps) {
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   // Nodes the user has explicitly collapsed. This is what lets a manual
   // toggle override the auto-expand-ancestors behavior below: without it, an
   // ancestor of the current selection could never actually be collapsed,
   // since effectiveExpanded would keep re-adding it via ancestorsOf on every
   // render regardless of what `expanded` said.
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   // A filter opens the Deprecated section, since its rows are matches.
   const [showDeprecated, setShowDeprecated] = useState(matches !== null);
 

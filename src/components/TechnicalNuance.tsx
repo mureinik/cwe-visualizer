@@ -1,29 +1,29 @@
 import type { NuanceBlock, NuanceLine } from '../lib/cwe-data';
+import { withKeys } from '../lib/keys';
 
-// The content is static per CWE, so array indices are stable keys.
 function Line({ line }: { line: NuanceLine }) {
   return (
     <span className="technical-nuance__line">
-      {line.map((run, i) => (run.bold ? <strong key={i}>{run.text}</strong> : run.text))}
+      {withKeys(line).map(({ key, item: run }) => (run.bold ? <strong key={key}>{run.text}</strong> : run.text))}
     </span>
   );
 }
 
 function Lines({ lines }: { lines: NuanceLine[] }) {
-  return lines.map((line, i) => <Line key={i} line={line} />);
+  return withKeys(lines).map(({ key, item: line }) => <Line key={key} line={line} />);
 }
 
 /** Paragraphs and bullet lists, as MITRE writes them in a Technical_Nuance or an alternate term's description. */
 export function NuanceBlocks({ blocks }: { blocks: NuanceBlock[] }) {
-  return blocks.map((block, i) =>
+  return withKeys(blocks).map(({ key, item: block }) =>
     block.kind === 'paragraph' ? (
-      <p key={i} className="technical-nuance__paragraph">
+      <p key={key} className="technical-nuance__paragraph">
         <Lines lines={block.lines} />
       </p>
     ) : (
-      <ul key={i} className="technical-nuance__list">
-        {block.items.map((item, j) => (
-          <li key={j}>
+      <ul key={key} className="technical-nuance__list">
+        {withKeys(block.items).map(({ key: itemKey, item }) => (
+          <li key={itemKey}>
             <Lines lines={item} />
           </li>
         ))}
