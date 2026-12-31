@@ -61,7 +61,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "eslint-plugin-react-x": "^5.30.10",
     "eslint-plugin-yml": "^3.10.1",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "globals": "^17.15.1",
     "husky": "^9.1.7",
     "jsdom": "^31.3.0",
